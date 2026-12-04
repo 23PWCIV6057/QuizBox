@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Admin — QuizBox</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7h-6"/></svg>
+        </span>
+        QuizBox Admin
+      </a>
+      <div class="nav-actions">
+        <span class="badge badge-neutral" id="adminModeBadge">Checking...</span>
+        <button type="button" id="navDashboardBtn" class="btn btn-outline btn-sm hidden">Dashboard</button>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm hidden">Lock / Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <div id="adminAlert" class="alert hidden" role="alert"></div>
+
+    <!-- Auth: First-Run PIN Setup -->
+    <section id="viewSetupPin" class="container-narrow hidden" style="padding: 0;">
+      <div class="card stack">
+        <span class="badge badge-primary" style="width: fit-content;">First-Time Setup</span>
+        <h2>Create Your Teacher Admin PIN</h2>
+        <p class="muted small" style="margin: 0;">
+          QuizBox never uses a hardcoded password. Your PIN is stored locally as a salted PBKDF2-SHA256 hash so students on the network cannot access your quizzes or answers.
+        </p>
+        <form id="setupPinForm" class="stack">
+          <div class="field">
+            <label for="setupPinInput">Choose Admin PIN (4+ digits/characters)</label>
+            <input id="setupPinInput" type="password" class="mono" minlength="4" maxlength="32" autocomplete="new-password" required>
+          </div>
+          <div class="field">
+            <label for="setupPinConfirm">Confirm Admin PIN</label>
+            <input id="setupPinConfirm" type="password" class="mono" minlength="4" maxlength="32" autocomplete="new-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save PIN &amp; Open Dashboard</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Auth: PIN Login -->
+    <section id="viewLogin" class="container-narrow hidden" style="padding: 0;">
+      <div class="card stack">
+        <h2>Teacher Admin Login</h2>
+        <p class="muted small" style="margin: 0;">Enter your Teacher PIN to manage quizzes, host sessions, and export results.</p>
+        <form id="loginForm" class="stack">
+          <div class="field">
+            <label for="loginPinInput">Admin PIN</label>
+            <input id="loginPinInput" type="password" class="mono" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Unlock Admin Portal</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard: Quizzes & Past Sessions -->
+    <section id="viewDashboard" class="stack hidden">
+      <div class="row-between">
+        <div>
+          <h2>Your Quizzes</h2>
+          <p class="muted small" style="margin: 4px 0 0;">Prepare quizzes ahead of class, then click Host Quiz when you walk in.</p>
+        </div>
+        <div class="row">
+          <button type="button" id="loadSampleBtn" class="btn btn-outline">Load Sample Quiz</button>
+          <button type="button" id="newQuizBtn" class="btn btn-primary">+ New Quiz</button>
+        </div>
+      </div>
+
+      <div id="quizList" class="grid-2"></div>
+
+      <div class="card stack" style="margin-top: 8px;">
+        <div class="row-between">
+          <h3>Hosted Quiz Sessions &amp; Saved Results</h3>
+          <span class="small muted">Auto-saved to disk</span>
+        </div>
+        <div id="sessionList" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- Quiz Builder / Editor -->
+    <section id="viewEditor" class="stack hidden">
+      <div class="row-between">
+        <h2 id="editorHeading">Create New Quiz</h2>
+        <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm">Back to Dashboard</button>
+      </div>
+
+      <form id="quizForm" class="stack">
+        <div class="card grid-3">
+          <div class="field">
+            <label for="quizTitleInput">Quiz Title</label>
+            <input id="quizTitleInput" type="text" placeholder="e.g. CS-201 Operating Systems Quiz 2" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="quizClassInput">Class / Section</label>
+            <input id="quizClassInput" type="text" placeholder="e.g. BSCS-4A" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="quizScheduleInput">Scheduled Date &amp; Time</label>
+            <input id="quizScheduleInput" type="datetime-local">
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h3>Questions</h3>
+              <p class="muted small" style="margin: 2px 0 0;">Set individual time limits by difficulty. Order is randomized per student.</p>
+            </div>
+            <div class="row">
+              <button type="button" id="addMcqBtn" class="btn btn-outline btn-sm">+ Add MCQ</button>
+              <button type="button" id="addShortBtn" class="btn btn-outline btn-sm">+ Add Short Answer</button>
+            </div>
+          </div>
+          <div id="questionsContainer" class="stack"></div>
+        </div>
+
+        <div class="row" style="justify-content: flex-end;">
+          <button type="submit" id="saveQuizBtn" class="btn btn-primary">Save Quiz</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Host / Lobby / Monitor / Results View -->
+    <section id="viewSession" class="stack hidden">
+      <div class="card row-between">
+        <div>
+          <div class="row">
+            <span class="badge badge-primary" id="sessStatusBadge">Lobby</span>
+            <span class="badge badge-neutral mono" id="sessCodeBadge">Code: ----</span>
+          </div>
+          <h2 id="sessTitle" style="margin-top: 6px;">Quiz Session</h2>
+          <p class="muted small" id="sessMeta" style="margin: 2px 0 0;"></p>
+        </div>
+        <div class="row">
+          <button type="button" id="startQuizBtn" class="btn btn-accent">Start Quiz Now</button>
+          <button type="button" id="endQuizBtn" class="btn btn-danger hidden">End Quiz &amp; Show Top 5</button>
+          <a id="exportCsvBtn" class="btn btn-outline" href="#" download>Download Excel CSV</a>
+        </div>
+      </div>
+
+      <!-- 2-QR Projector Panel (shown in Lobby) -->
+      <div id="qrLobbySection" class="stack">
+        <div class="grid-2">
+          <!-- QR #1: Offline Wi-Fi / Hotspot -->
+          <div class="qr-card">
+            <span class="badge badge-primary">QR #1 — Connect to Offline Wi-Fi</span>
+            <div id="wifiQrFrame" class="qr-frame">
+              <span class="small muted" style="padding: 12px;">Enter your hotspot or offline router name below to generate QR #1</span>
+            </div>
+            <form id="wifiQrForm" class="stack" style="width: 100%; text-align: left; gap: 8px;">
+              <div class="grid-2" style="gap: 8px;">
+                <div class="field">
+                  <label for="wifiSsidInput" class="small">Hotspot / Router SSID</label>
+                  <input id="wifiSsidInput" type="text" placeholder="e.g. QuizBox-Class" maxlength="64" required>
+                </div>
+                <div class="field">
+                  <label for="wifiPassInput" class="small">Wi-Fi Password (RAM only)</label>
+                  <input id="wifiPassInput" type="text" placeholder="Leave blank if open" maxlength="64">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-outline btn-sm btn-block">Generate Wi-Fi QR #1</button>
+            </form>
+            <details style="width: 100%; text-align: left;" class="small muted">
+              <summary style="cursor: pointer; font-weight: 700; color: var(--fg);">How to block internet (anti-cheat setup)</summary>
+              <p style="margin: 6px 0 0;">
+                <strong>Option A (up to ~15 students):</strong> Turn on Ubuntu/Windows Wi-Fi Hotspot with Ethernet/internet unplugged.<br>
+                <strong>Option B (30–80 students):</strong> Plug your laptop into any cheap Wi-Fi router with <em>no WAN/internet cable</em> attached. Students can only reach QuizBox — zero Google or ChatGPT.
+              </p>
+            </details>
+          </div>
+
+          <!-- QR #2: Quiz Join Link + Manual Fallback -->
+          <div class="qr-card">
+            <span class="badge badge-accent">QR #2 — Open Quiz Page</span>
+            <div id="joinQrFrame" class="qr-frame"></div>
+            <div class="small muted">Broken camera? Type this address in any browser:</div>
+            <div id="manualJoinUrl" class="manual-url-box"></div>
+            <div id="ipPickerWrap" class="row hidden" style="width: 100%; justify-content: center;">
+              <label for="ipPicker" class="small">Network Interface:</label>
+              <select id="ipPicker" style="width: auto; min-height: 36px; padding: 4px 10px;"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 Leaderboard (shown when finished) -->
+      <div id="adminLeaderboardCard" class="card stack hidden">
+        <div class="row-between">
+          <h3>Top 5 Leaderboard</h3>
+          <span class="badge badge-accent">Accuracy-Based (No Speed Bonus)</span>
+        </div>
+        <div id="adminLeaderboardList" class="stack" style="gap: 8px;"></div>
+      </div>
+
+      <!-- Live Roster & Results Table -->
+      <div class="card stack">
+        <div class="row-between">
+          <h3 id="rosterHeading">Students Joined (0)</h3>
+          <span class="small muted" id="rosterSubtext">Auto-refreshing every 1.5s</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No</th>
+                <th>Full Name</th>
+                <th>Progress</th>
+                <th>Score</th>
+                <th>Tab Flags</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Short Answer Review Panel -->
+      <div id="shortReviewCard" class="card stack hidden">
+        <div>
+          <h3>Short Answer Review (1-Click Grading)</h3>
+          <p class="muted small" style="margin: 2px 0 0;">Toggle any short answer to Correct or Incorrect. Scores and the Top 5 Leaderboard update immediately.</p>
+        </div>
+        <div id="shortReviewList" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

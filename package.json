@@ -1,0 +1,16 @@
+{
+  "name": "quizbox",
+  "version": "1.0.0",
+  "description": "Zero-dependency, offline-first classroom quiz server for low-connectivity environments (Softcom '27 Hackathon - Jugaad 2.0)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/quizbox.test.js",
+    "bench": "node scripts/benchmark.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

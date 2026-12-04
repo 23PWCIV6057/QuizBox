@@ -56,12 +56,12 @@ Run `npm run bench` to reproduce these measured numbers on your machine:
 | Metric | Measured Value |
 |---|---|
 | External npm dependencies | **0** (`dependencies: {}`) |
-| Total application source size | **132.8 KB** (14 files, including custom QR SVG engine) |
+| Total application source size | **145.0 KB** (14 files, including custom QR SVG engine) |
 | Student page payload | **29.0 KB raw / 7.9 KB gzipped** |
 | Per-question API payload | **409 bytes** |
-| 60 concurrent students joining | **191 ms total** |
-| 60 concurrent students fetching Q1 | **135 ms total** |
-| JS Heap memory | **8.1 MB** (80.5 MB total RSS with Node v22) |
+| 60 concurrent students joining | **86 ms total** |
+| 60 concurrent students fetching Q1 | **28 ms total** |
+| JS Heap memory | **9.1 MB** (78.5 MB total RSS with Node v22) |
 | Internet data required in class | **0 bytes** |
 
 ---

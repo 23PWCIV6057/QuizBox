@@ -65,6 +65,14 @@
 
     <!-- Dashboard: Quizzes & Past Sessions -->
     <section id="viewDashboard" class="stack hidden">
+      <div id="draftBanner" class="alert alert-info row-between hidden">
+        <span id="draftBannerText">Unsaved quiz draft recovered from this device.</span>
+        <div class="row">
+          <button type="button" id="resumeDraftBtn" class="btn btn-primary btn-sm">Resume Draft</button>
+          <button type="button" id="discardDraftBannerBtn" class="btn btn-outline btn-sm">Discard</button>
+        </div>
+      </div>
+
       <div class="row-between">
         <div>
           <h2>Your Quizzes</h2>
@@ -90,8 +98,14 @@
     <!-- Quiz Builder / Editor -->
     <section id="viewEditor" class="stack hidden">
       <div class="row-between">
-        <h2 id="editorHeading">Create New Quiz</h2>
-        <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm">Back to Dashboard</button>
+        <div class="row">
+          <h2 id="editorHeading">Create New Quiz</h2>
+          <span class="badge badge-accent" id="draftStatusBadge">Auto-save ready</span>
+        </div>
+        <div class="row">
+          <button type="button" id="discardDraftBtn" class="btn btn-outline btn-sm">Discard Draft</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm">Back to Dashboard</button>
+        </div>
       </div>
 
       <form id="quizForm" class="stack">

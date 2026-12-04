@@ -58,14 +58,14 @@ QuizBox is built with **0 external npm dependencies** using pure Node.js stdlib 
 All numbers below were measured directly via `npm run bench` on Ubuntu (Node.js v22.22.1):
 
 - **Footprint:**
-  - Total codebase: **132.8 KB** across 14 source files (no build step, no bundler, no `node_modules`).
+  - Total codebase: **145.0 KB** across 14 source files (no build step, no bundler, no `node_modules`).
   - Student page payload: **29.0 KB raw / 7.9 KB gzipped** (loads instantly even on throttled 2G).
-  - Server memory: **8.1 MB JS Heap** (80.5 MB RSS including Node runtime).
+  - Server memory: **9.1 MB JS Heap** (78.5 MB RSS including Node runtime).
 - **Dependencies:** **0** external runtime or dev dependencies (`dependencies: {}`).
 - **Network Use:**
   - **0 bytes of internet data** in classroom mode.
   - **409 bytes** average JSON payload per question fetch.
-  - Handled **60 concurrent student joins in 191 ms** and **60 concurrent question fetches in 135 ms**.
+  - Handled **60 concurrent student joins in 86 ms** and **60 concurrent question fetches in 28 ms**.
 - **Hardware:** Runs smoothly on an older Ubuntu laptop and any low-end smartphone browser (tested at 375px mobile viewport with offline/throttled network).
 
 ---

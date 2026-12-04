@@ -18,9 +18,15 @@
     loginPinInput: document.getElementById('loginPinInput'),
     loadSampleBtn: document.getElementById('loadSampleBtn'),
     newQuizBtn: document.getElementById('newQuizBtn'),
+    draftBanner: document.getElementById('draftBanner'),
+    draftBannerText: document.getElementById('draftBannerText'),
+    resumeDraftBtn: document.getElementById('resumeDraftBtn'),
+    discardDraftBannerBtn: document.getElementById('discardDraftBannerBtn'),
     quizList: document.getElementById('quizList'),
     sessionList: document.getElementById('sessionList'),
     editorHeading: document.getElementById('editorHeading'),
+    draftStatusBadge: document.getElementById('draftStatusBadge'),
+    discardDraftBtn: document.getElementById('discardDraftBtn'),
     cancelEditBtn: document.getElementById('cancelEditBtn'),
     quizForm: document.getElementById('quizForm'),
     quizTitleInput: document.getElementById('quizTitleInput'),
@@ -54,12 +60,76 @@
     shortReviewList: document.getElementById('shortReviewList')
   };
 
-  let serverMeta = { mode: 'local', lanIps: [], port: '8080' };
+  const DRAFT_STORAGE_KEY = 'quizbox_quiz_draft_v1';
+
+  let serverMeta = { mode: 'local', storage: 'local-disk', lanIps: [], port: '8080' };
   let editingQuizId = null;
   let draftQuestions = [];
   let activeSessionId = null;
   let activeJoinCode = null;
   let sessionPollTimer = null;
+
+  function loadLocalDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function clearLocalDraft() {
+    try {
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {}
+    refreshDraftBanner();
+  }
+
+  function updateDraftBadge(customText = null) {
+    if (!els.draftStatusBadge) return;
+    if (!navigator.onLine) {
+      els.draftStatusBadge.className = 'badge badge-warning';
+      els.draftStatusBadge.textContent = 'Offline — saved on this device';
+      return;
+    }
+    els.draftStatusBadge.className = 'badge badge-accent';
+    if (customText) {
+      els.draftStatusBadge.textContent = customText;
+    } else {
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      els.draftStatusBadge.textContent = `Draft auto-saved (${t})`;
+    }
+  }
+
+  function persistLocalDraft() {
+    const draft = {
+      editingQuizId,
+      title: els.quizTitleInput.value,
+      className: els.quizClassInput.value,
+      scheduledAt: els.quizScheduleInput.value,
+      questions: draftQuestions,
+      savedAt: Date.now()
+    };
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    } catch {}
+    updateDraftBadge();
+  }
+
+  function refreshDraftBanner() {
+    const draft = loadLocalDraft();
+    if (!draft || !els.draftBanner) {
+      if (els.draftBanner) els.draftBanner.classList.add('hidden');
+      return;
+    }
+    const qCount = Array.isArray(draft.questions) ? draft.questions.length : 0;
+    const label = draft.title && draft.title.trim() ? `"${draft.title.trim()}"` : 'Untitled Quiz';
+    els.draftBannerText.textContent = `Unsaved draft recovered on this device: ${label} (${qCount} question${qCount === 1 ? '' : 's'}).`;
+    els.draftBanner.classList.remove('hidden');
+  }
+
+  window.addEventListener('offline', () => updateDraftBadge());
+  window.addEventListener('online', () => updateDraftBadge('Back online — draft safe'));
 
   function showAlert(msg, type = 'error') {
     if (!msg) {
@@ -102,10 +172,17 @@
     const { data } = await api('/api/admin/auth');
     serverMeta = {
       mode: data.mode || 'local',
+      storage: data.storage || 'local-disk',
       lanIps: data.lanIps || [],
       port: data.port || '8080'
     };
-    els.modeBadge.textContent = serverMeta.mode === 'local' ? 'Local Offline Mode' : 'Cloud Demo Mode';
+    if (serverMeta.mode === 'local') {
+      els.modeBadge.textContent = 'Local Offline Disk';
+    } else if (serverMeta.storage === 'supabase') {
+      els.modeBadge.textContent = 'Cloud Postgres Sync';
+    } else {
+      els.modeBadge.textContent = 'Cloud Demo Mode';
+    }
 
     if (!data.pinConfigured) {
       showOnly(els.viewSetupPin);
@@ -174,6 +251,7 @@
 
     renderQuizList(data.quizzes || []);
     renderSessionList(data.sessions || []);
+    refreshDraftBanner();
     showOnly(els.viewDashboard);
   }
 
@@ -338,33 +416,67 @@
     await openDashboard();
   });
 
-  // ---- Quiz Editor ----
+  // ---- Quiz Editor (with automatic localStorage persistence on every edit) ----
   els.newQuizBtn.addEventListener('click', () => openEditor(null));
+  els.resumeDraftBtn.addEventListener('click', () => {
+    const draft = loadLocalDraft();
+    if (!draft) return;
+    openEditor(
+      {
+        id: draft.editingQuizId || null,
+        title: draft.title || '',
+        className: draft.className || '',
+        scheduledAt: draft.scheduledAt || '',
+        questions: Array.isArray(draft.questions) && draft.questions.length > 0 ? draft.questions : []
+      },
+      true
+    );
+  });
+  els.discardDraftBannerBtn.addEventListener('click', () => {
+    clearLocalDraft();
+    showAlert('Unsaved draft discarded.', 'info');
+  });
+  els.discardDraftBtn.addEventListener('click', () => {
+    if (!window.confirm('Discard unsaved local draft changes?')) return;
+    clearLocalDraft();
+    showAlert('Draft discarded.', 'info');
+    openDashboard();
+  });
   els.cancelEditBtn.addEventListener('click', () => {
     showAlert('');
     openDashboard();
   });
 
-  function openEditor(quiz) {
+  els.quizTitleInput.addEventListener('input', persistLocalDraft);
+  els.quizClassInput.addEventListener('input', persistLocalDraft);
+  els.quizScheduleInput.addEventListener('input', persistLocalDraft);
+
+  function openEditor(quiz, isRecoveredDraft = false) {
     showAlert('');
-    editingQuizId = quiz ? quiz.id : null;
-    els.editorHeading.textContent = quiz ? 'Edit Quiz' : 'Create New Quiz';
-    els.quizTitleInput.value = quiz ? quiz.title : '';
-    els.quizClassInput.value = quiz ? quiz.className : '';
+    editingQuizId = quiz && quiz.id ? quiz.id : null;
+    els.editorHeading.textContent = editingQuizId ? 'Edit Quiz' : 'Create New Quiz';
+    els.quizTitleInput.value = quiz ? quiz.title || '' : '';
+    els.quizClassInput.value = quiz ? quiz.className || '' : '';
     els.quizScheduleInput.value = quiz ? quiz.scheduledAt || '' : '';
-    draftQuestions = quiz
-      ? JSON.parse(JSON.stringify(quiz.questions))
-      : [
-          {
-            type: 'mcq',
-            prompt: '',
-            timeLimitSec: 25,
-            options: ['', '', '', ''],
-            correctIndex: 0
-          }
-        ];
+    draftQuestions =
+      quiz && Array.isArray(quiz.questions) && quiz.questions.length > 0
+        ? JSON.parse(JSON.stringify(quiz.questions))
+        : [
+            {
+              type: 'mcq',
+              prompt: '',
+              timeLimitSec: 25,
+              options: ['', '', '', ''],
+              correctIndex: 0
+            }
+          ];
     renderDraftQuestions();
     showOnly(els.viewEditor);
+    if (isRecoveredDraft) {
+      updateDraftBadge('Recovered local draft');
+    } else {
+      persistLocalDraft();
+    }
   }
 
   els.addMcqBtn.addEventListener('click', () => {
@@ -376,6 +488,7 @@
       correctIndex: 0
     });
     renderDraftQuestions();
+    persistLocalDraft();
   });
 
   els.addShortBtn.addEventListener('click', () => {
@@ -386,6 +499,7 @@
       acceptedKeywords: []
     });
     renderDraftQuestions();
+    persistLocalDraft();
   });
 
   function renderDraftQuestions() {
@@ -417,6 +531,7 @@
       timeInput.style.minHeight = '36px';
       timeInput.addEventListener('input', () => {
         q.timeLimitSec = Number(timeInput.value) || 30;
+        persistLocalDraft();
       });
 
       const removeBtn = document.createElement('button');
@@ -427,6 +542,7 @@
       removeBtn.addEventListener('click', () => {
         draftQuestions.splice(idx, 1);
         renderDraftQuestions();
+        persistLocalDraft();
       });
 
       rightControls.appendChild(timeLabel);
@@ -446,6 +562,7 @@
       pInput.required = true;
       pInput.addEventListener('input', () => {
         q.prompt = pInput.value;
+        persistLocalDraft();
       });
       promptField.appendChild(pLabel);
       promptField.appendChild(pInput);
@@ -471,6 +588,7 @@
           radio.style.flexShrink = '0';
           radio.addEventListener('change', () => {
             q.correctIndex = optIdx;
+            persistLocalDraft();
           });
 
           const optInput = document.createElement('input');
@@ -480,6 +598,7 @@
           if (optIdx < 2) optInput.required = true;
           optInput.addEventListener('input', () => {
             q.options[optIdx] = optInput.value;
+            persistLocalDraft();
           });
 
           optRow.appendChild(radio);
@@ -505,6 +624,7 @@
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean);
+          persistLocalDraft();
         });
         kwField.appendChild(kwLabel);
         kwField.appendChild(kwInput);
@@ -518,21 +638,48 @@
   els.quizForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     showAlert('');
+    persistLocalDraft();
+
     const payload = {
       title: els.quizTitleInput.value.trim(),
       className: els.quizClassInput.value.trim(),
       scheduledAt: els.quizScheduleInput.value,
       questions: draftQuestions
     };
-    const url = editingQuizId
-      ? `/api/admin/quizzes/${encodeURIComponent(editingQuizId)}`
-      : '/api/admin/quizzes';
-    const method = editingQuizId ? 'PUT' : 'POST';
 
-    const { ok, data } = await api(url, { method, body: JSON.stringify(payload) });
-    if (!ok) return showAlert(data.error || 'Could not save quiz.');
-    showAlert('Quiz saved!', 'success');
-    await openDashboard();
+    try {
+      let url = editingQuizId
+        ? `/api/admin/quizzes/${encodeURIComponent(editingQuizId)}`
+        : '/api/admin/quizzes';
+      let method = editingQuizId ? 'PUT' : 'POST';
+
+      let res = await api(url, { method, body: JSON.stringify(payload) });
+
+      // If an older quiz ID was not found on server, save cleanly as a new quiz instead of losing work
+      if (res.status === 404 && editingQuizId) {
+        res = await api('/api/admin/quizzes', { method: 'POST', body: JSON.stringify(payload) });
+      }
+
+      if (res.status === 401) {
+        showAlert('Session locked — your draft is safely saved on this device. Please unlock with your PIN to save.', 'info');
+        showOnly(els.viewLogin);
+        return;
+      }
+
+      if (!res.ok) {
+        return showAlert((res.data && res.data.error) || 'Could not save quiz. Your draft is safely stored locally.');
+      }
+
+      clearLocalDraft();
+      showAlert('Quiz saved!', 'success');
+      await openDashboard();
+    } catch {
+      updateDraftBadge('Offline — saved on this device');
+      showAlert(
+        'Connection lost! Your entire quiz draft is safely auto-saved on this device. Click "Save Quiz" again once reconnected.',
+        'info'
+      );
+    }
   });
 
   // ---- Host & Live Session ----

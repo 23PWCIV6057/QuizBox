@@ -843,6 +843,21 @@
       return;
     }
     if (ok && data.session) {
+      if (Array.isArray(data.lanIps) && serverMeta.mode === 'local') {
+        const oldKey = serverMeta.lanIps.map((x) => x.ip).join(',');
+        const newKey = data.lanIps.map((x) => x.ip).join(',');
+        if (oldKey !== newKey) {
+          serverMeta.lanIps = data.lanIps;
+          els.ipPicker.innerHTML = '';
+          serverMeta.lanIps.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.ip;
+            opt.textContent = `${item.ip} (${item.iface})`;
+            els.ipPicker.appendChild(opt);
+          });
+          els.ipPickerWrap.classList.toggle('hidden', serverMeta.lanIps.length <= 1);
+        }
+      }
       renderSession(data.session);
     }
   }

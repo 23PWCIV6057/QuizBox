@@ -29,6 +29,20 @@
     <!-- Auth: First-Run PIN Setup -->
     <section id="viewSetupPin" class="container-narrow hidden" style="padding: 0;">
       <div class="card stack">
+        <div id="setupJudgeDemoCard" class="card-muted stack hidden">
+          <div class="row-between">
+            <span class="badge badge-accent">Cloud Evaluation Mode</span>
+            <span class="small muted">No Login Required</span>
+          </div>
+          <p class="small" style="margin: 0;">
+            Evaluating QuizBox online? Unlock the Teacher Portal instantly in one click. (Offline classroom hotspot mode enforces Teacher PIN protection.)
+          </p>
+          <button type="button" id="setupJudgeDemoBtn" class="btn btn-accent btn-block">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            Judge Demo Access (1-Click Unlock)
+          </button>
+        </div>
+
         <span class="badge badge-primary" style="width: fit-content;">First-Time Setup</span>
         <h2>Create Your Teacher Admin PIN</h2>
         <p class="muted small" style="margin: 0;">
@@ -55,6 +69,20 @@
     <!-- Auth: PIN Login -->
     <section id="viewLogin" class="container-narrow hidden" style="padding: 0;">
       <div class="card stack">
+        <div id="judgeDemoCard" class="card-muted stack hidden">
+          <div class="row-between">
+            <span class="badge badge-accent">Cloud Evaluation Mode</span>
+            <span class="small muted">No Login Required</span>
+          </div>
+          <p class="small" style="margin: 0;">
+            Evaluating QuizBox for Softcom '27? Click below to enter the Teacher Portal without a PIN. (In offline classroom mode, Teacher PIN login remains strictly enforced.)
+          </p>
+          <button type="button" id="judgeDemoBtn" class="btn btn-accent btn-block">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            Judge Demo Access (1-Click Unlock)
+          </button>
+        </div>
+
         <h2>Teacher Admin Login</h2>
         <p class="muted small" style="margin: 0;">Enter your Teacher PIN to manage quizzes, host sessions, and export results.</p>
         <form id="loginForm" class="stack">

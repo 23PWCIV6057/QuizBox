@@ -8,6 +8,10 @@ fetch('/api/info')
       badge.textContent =
         info.mode === 'local' ? 'Local Offline Server Active' : 'Live Cloud Demo Mode';
     }
+    const adminLabel = document.getElementById('homeAdminBtnLabel');
+    if (adminLabel && info.demoAccessEnabled) {
+      adminLabel.textContent = 'Teacher Portal (Judge Demo — No Login)';
+    }
     if (info.activeSession) {
       const banner = document.getElementById('activeBanner');
       if (banner) {

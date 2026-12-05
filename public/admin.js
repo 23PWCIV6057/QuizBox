@@ -17,6 +17,10 @@
     setupPinConfirm: document.getElementById('setupPinConfirm'),
     loginForm: document.getElementById('loginForm'),
     loginPinInput: document.getElementById('loginPinInput'),
+    judgeDemoCard: document.getElementById('judgeDemoCard'),
+    judgeDemoBtn: document.getElementById('judgeDemoBtn'),
+    setupJudgeDemoCard: document.getElementById('setupJudgeDemoCard'),
+    setupJudgeDemoBtn: document.getElementById('setupJudgeDemoBtn'),
     teacherWelcomeWrap: document.getElementById('teacherWelcomeWrap'),
     teacherNameDisplay: document.getElementById('teacherNameDisplay'),
     editTeacherNameBtn: document.getElementById('editTeacherNameBtn'),
@@ -224,6 +228,13 @@
       els.modeBadge.textContent = 'Cloud Demo Mode';
     }
 
+    if (els.judgeDemoCard) {
+      els.judgeDemoCard.classList.toggle('hidden', !data.demoAccessEnabled);
+    }
+    if (els.setupJudgeDemoCard) {
+      els.setupJudgeDemoCard.classList.toggle('hidden', !data.demoAccessEnabled);
+    }
+
     if (!data.pinConfigured) {
       showOnly(els.viewSetupPin);
       return;
@@ -293,6 +304,21 @@
       showAlert('Offline — instructor name saved on this device.', 'info');
     }
   });
+
+  async function unlockJudgeDemo() {
+    showAlert('');
+    const { ok, data } = await api('/api/admin/demo-access', { method: 'POST' });
+    if (!ok) return showAlert(data.error || 'Demo access unavailable.');
+    showAlert('Judge Demo Access unlocked (Cloud Preview Mode). Feel free to create or host a quiz!', 'success');
+    await openDashboard();
+  }
+
+  if (els.judgeDemoBtn) {
+    els.judgeDemoBtn.addEventListener('click', unlockJudgeDemo);
+  }
+  if (els.setupJudgeDemoBtn) {
+    els.setupJudgeDemoBtn.addEventListener('click', unlockJudgeDemo);
+  }
 
   els.loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();

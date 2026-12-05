@@ -1,7 +1,10 @@
 # QuizBox
 
-> **Softcom '27 Hackathon — Theme: Jugaad 2.0 (Innovation Through Constraints)**
+> **Softcom '27 Hackathon — Team: `I_am_Speed` | Track: Jugaad 2.0 (Innovation Through Constraints)**
 > *Zero-dependency, offline-first classroom quiz server that runs on any teacher's laptop over a local hotspot or offline router — blocking internet cheating while delivering instant Top 5 leaderboards and Excel-ready CSV results.*
+>
+> - **Live Cloud Demo (No Login Required):** https://quizbox-theta.vercel.app/
+> - **GitHub Repository:** https://github.com/23PWCIV6057/QuizBox
 
 ---
 
@@ -18,6 +21,13 @@ Running a traditional paper quiz in a university or college lecture hall wastes 
 - Questions stay locked in the waiting room until the teacher confirms everyone has joined and clicks **Start Quiz**.
 - Each student receives questions and MCQ options in a **unique cryptographically shuffled order**, one question at a time, with **server-enforced per-question timers** and **zero speed bonus**.
 - When the quiz ends, the **Top 5 Leaderboard** displays immediately, short answers can be reviewed in 1 click, and all results download as an **Excel-ready CSV**.
+
+## Target Users
+
+1. **Primary Host — University & College Lecturers / School Teachers:**
+   Instructors conducting 10–15 minute scheduled or pop quizzes in classrooms of 15–80 students with unreliable campus Wi-Fi, frequent power/internet drops, and zero budget for paid EdTech subscriptions or IT setup. Non-technical teachers launch QuizBox with a single double-click (`Start-QuizBox.bat` / `.sh` / `.command`) — no terminal or coding required.
+2. **End Participants — Classroom Students on Everyday Smartphones:**
+   Students using entry-level Android/iOS phones with **zero mobile data balance**, **zero app installation**, **zero account sign-up**, and even **broken phone cameras** (supported via high-contrast short join URLs like `http://10.42.0.1:8080/q/AB12`).
 
 ---
 

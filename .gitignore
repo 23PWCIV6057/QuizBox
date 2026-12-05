@@ -4,5 +4,6 @@ data/
 .env.local
 .vercel/
 Related Docs/
+*_Submission.docx
 *.log
 .DS_Store

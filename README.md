@@ -21,13 +21,15 @@ Running a traditional paper quiz in a university or college lecture hall wastes 
 
 ---
 
-## Quick Start (Local Offline Mode — 0 Internet Needed)
+## Quick Start (Local Offline Mode — Zero Terminal Required!)
 
-**Requirements:** Node.js `>= 18` (zero `npm install` needed!)
+**For Non-Technical Teachers (Double-Click Launch):**
+No terminal or coding needed — simply double-click the launcher for your OS, and QuizBox starts offline and opens your Teacher Portal automatically:
+- **Windows:** double-click `Start-QuizBox.bat`
+- **Ubuntu / Linux:** double-click `Start-QuizBox.sh`
+- **macOS:** double-click `Start-QuizBox.command`
 
-```bash
-node server.js
-```
+*(Or from a terminal if preferred: `node server.js` — zero `npm install` needed!)*
 
 1. Open **Teacher Admin Portal**: `http://localhost:8080/admin`
 2. Set your **Admin PIN** on first launch (never hardcoded; stored as a salted PBKDF2-SHA256 hash).

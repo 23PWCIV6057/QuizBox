@@ -21,6 +21,7 @@
 QuizBox turns the *lack of internet* into a physical anti-cheating barrier:
 - **Setup A (Small Class, up to ~15 students — Zero Hardware):** Teacher enables their laptop's built-in Wi-Fi Hotspot (Ubuntu/Windows) with Ethernet/internet disconnected. Students connect to the laptop's hotspot (e.g., `10.42.0.1:8080`) and have zero access to Google, ChatGPT, or messaging apps.
 - **Setup B (Full Lecture Hall, 30–80 students — Cheap Offline Router):** Teacher connects their laptop to any basic Wi-Fi router with **no WAN/internet cable** plugged in. The router handles 50+ simultaneous devices cleanly over LAN while remaining physically air-gapped from the internet.
+- **Zero-Terminal Teacher Onboarding:** Non-technical lecturers never need to open a command line — double-clicking `Start-QuizBox.bat` (Windows), `Start-QuizBox.sh` (Ubuntu/Linux), or `Start-QuizBox.command` (macOS) starts the local server and automatically opens `http://localhost:8080/admin` in their browser. Because QuizBox has zero external dependencies, it can also be packaged as a single-file binary via Node.js 22 SEA for zero-install classroom distribution.
 - **2-QR Onboarding + Manual Fallback:**
   - **QR #1** encodes `WIFI:T:WPA;S:<SSID>;P:<PASS>;;` using an embedded zero-dependency ISO/IEC 18004 QR SVG generator (`lib/qr.js`).
   - **QR #2** encodes `http://<LAN_IP>:8080/q/<CODE>` with a giant high-contrast short URL directly underneath for students with broken cameras.

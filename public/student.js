@@ -184,7 +184,8 @@
         countdownTimer = null;
       }
       els.waitQuizTitle.textContent = view.quizTitle;
-      els.waitClassName.textContent = `${view.className} • Code: ${view.joinCode}`;
+      const hostPart = view.teacherName ? ` • Hosted by ${view.teacherName}` : '';
+      els.waitClassName.textContent = `${view.className}${hostPart} • Code: ${view.joinCode}`;
       els.waitCountText.textContent = `Students joined: ${view.joinedCount}`;
       showOnly(els.viewWaiting);
       return;

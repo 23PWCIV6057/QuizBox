@@ -36,6 +36,10 @@
         </p>
         <form id="setupPinForm" class="stack">
           <div class="field">
+            <label for="setupTeacherNameInput">Your Name (Teacher / Instructor)</label>
+            <input id="setupTeacherNameInput" type="text" placeholder="e.g. Prof. Maaz Khan" maxlength="80" autocomplete="name" required>
+          </div>
+          <div class="field">
             <label for="setupPinInput">Choose Admin PIN (4+ digits/characters)</label>
             <input id="setupPinInput" type="password" class="mono" minlength="4" maxlength="32" autocomplete="new-password" required>
           </div>
@@ -65,6 +69,19 @@
 
     <!-- Dashboard: Quizzes & Past Sessions -->
     <section id="viewDashboard" class="stack hidden">
+      <div id="teacherProfileBar" class="card-muted row-between">
+        <div id="teacherWelcomeWrap" class="row">
+          <span class="badge badge-primary">Instructor</span>
+          <strong id="teacherNameDisplay">Set your name</strong>
+          <button type="button" id="editTeacherNameBtn" class="btn btn-outline btn-sm">Edit Name</button>
+        </div>
+        <form id="teacherNameForm" class="row hidden" style="flex: 1; max-width: 460px;">
+          <input id="teacherNameInput" type="text" placeholder="Enter your full name (e.g. Prof. Maaz Khan)" maxlength="80" style="min-height: 38px; flex: 1;" required>
+          <button type="submit" class="btn btn-primary btn-sm">Save Name</button>
+          <button type="button" id="cancelTeacherNameBtn" class="btn btn-outline btn-sm">Cancel</button>
+        </form>
+      </div>
+
       <div id="draftBanner" class="alert alert-info row-between hidden">
         <span id="draftBannerText">Unsaved quiz draft recovered from this device.</span>
         <div class="row">

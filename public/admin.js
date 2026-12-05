@@ -12,10 +12,17 @@
     viewEditor: document.getElementById('viewEditor'),
     viewSession: document.getElementById('viewSession'),
     setupPinForm: document.getElementById('setupPinForm'),
+    setupTeacherNameInput: document.getElementById('setupTeacherNameInput'),
     setupPinInput: document.getElementById('setupPinInput'),
     setupPinConfirm: document.getElementById('setupPinConfirm'),
     loginForm: document.getElementById('loginForm'),
     loginPinInput: document.getElementById('loginPinInput'),
+    teacherWelcomeWrap: document.getElementById('teacherWelcomeWrap'),
+    teacherNameDisplay: document.getElementById('teacherNameDisplay'),
+    editTeacherNameBtn: document.getElementById('editTeacherNameBtn'),
+    teacherNameForm: document.getElementById('teacherNameForm'),
+    teacherNameInput: document.getElementById('teacherNameInput'),
+    cancelTeacherNameBtn: document.getElementById('cancelTeacherNameBtn'),
     loadSampleBtn: document.getElementById('loadSampleBtn'),
     newQuizBtn: document.getElementById('newQuizBtn'),
     draftBanner: document.getElementById('draftBanner'),
@@ -61,8 +68,41 @@
   };
 
   const DRAFT_STORAGE_KEY = 'quizbox_quiz_draft_v1';
+  const TEACHER_NAME_KEY = 'quizbox_teacher_name_v1';
 
-  let serverMeta = { mode: 'local', storage: 'local-disk', lanIps: [], port: '8080' };
+  let serverMeta = { mode: 'local', storage: 'local-disk', lanIps: [], port: '8080', teacherName: '' };
+
+  function loadLocalTeacherName() {
+    try {
+      return localStorage.getItem(TEACHER_NAME_KEY) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  function saveLocalTeacherName(name) {
+    try {
+      if (name) localStorage.setItem(TEACHER_NAME_KEY, name);
+    } catch {}
+  }
+
+  function renderTeacherName(name) {
+    const clean = (name || loadLocalTeacherName() || '').trim();
+    serverMeta.teacherName = clean;
+    if (clean) {
+      saveLocalTeacherName(clean);
+      els.teacherNameDisplay.textContent = clean;
+      els.editTeacherNameBtn.textContent = 'Edit Name';
+      els.teacherWelcomeWrap.classList.remove('hidden');
+      els.teacherNameForm.classList.add('hidden');
+    } else {
+      // Prompt existing teachers cleanly on first dashboard visit
+      els.teacherNameDisplay.textContent = 'Not set yet';
+      els.teacherNameInput.value = '';
+      els.teacherWelcomeWrap.classList.add('hidden');
+      els.teacherNameForm.classList.remove('hidden');
+    }
+  }
   let editingQuizId = null;
   let draftQuestions = [];
   let activeSessionId = null;
@@ -198,21 +238,60 @@
   els.setupPinForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     showAlert('');
+    const teacherName = els.setupTeacherNameInput.value.trim();
     const pin = els.setupPinInput.value.trim();
     const confirm = els.setupPinConfirm.value.trim();
+    if (teacherName.length < 2) {
+      showAlert('Please enter your name.');
+      return;
+    }
     if (pin !== confirm) {
       showAlert('PINs do not match.');
       return;
     }
     const { ok, data } = await api('/api/admin/setup-pin', {
       method: 'POST',
-      body: JSON.stringify({ pin })
+      body: JSON.stringify({ pin, teacherName })
     });
     if (!ok) return showAlert(data.error || 'Could not save PIN.');
+    saveLocalTeacherName(teacherName);
+    els.setupTeacherNameInput.value = '';
     els.setupPinInput.value = '';
     els.setupPinConfirm.value = '';
-    showAlert('Admin PIN saved securely (PBKDF2-SHA256 hash).', 'success');
+    showAlert(`Welcome, ${teacherName}! Admin PIN saved securely (PBKDF2-SHA256 hash).`, 'success');
     await openDashboard();
+  });
+
+  els.editTeacherNameBtn.addEventListener('click', () => {
+    els.teacherNameInput.value = serverMeta.teacherName || loadLocalTeacherName();
+    els.teacherWelcomeWrap.classList.add('hidden');
+    els.teacherNameForm.classList.remove('hidden');
+    els.teacherNameInput.focus();
+  });
+
+  els.cancelTeacherNameBtn.addEventListener('click', () => {
+    els.teacherNameForm.classList.add('hidden');
+    els.teacherWelcomeWrap.classList.remove('hidden');
+  });
+
+  els.teacherNameForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAlert('');
+    const name = els.teacherNameInput.value.trim();
+    if (name.length < 2) return showAlert('Please enter your name (at least 2 characters).');
+    saveLocalTeacherName(name);
+    try {
+      const { ok, data } = await api('/api/admin/profile', {
+        method: 'POST',
+        body: JSON.stringify({ teacherName: name })
+      });
+      if (!ok) return showAlert(data.error || 'Saved locally, but could not sync to server.');
+      renderTeacherName(data.teacherName || name);
+      showAlert(`Saved instructor name: ${data.teacherName || name}`, 'success');
+    } catch {
+      renderTeacherName(name);
+      showAlert('Offline — instructor name saved on this device.', 'info');
+    }
   });
 
   els.loginForm.addEventListener('submit', async (e) => {
@@ -249,6 +328,7 @@
     if (status === 401) return showOnly(els.viewLogin);
     if (!ok) return showAlert(data.error || 'Failed to load quizzes.');
 
+    renderTeacherName(data.teacherName || '');
     renderQuizList(data.quizzes || []);
     renderSessionList(data.sessions || []);
     refreshDraftBanner();
